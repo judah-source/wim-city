@@ -7,9 +7,10 @@
 <script>(async()=>{const m=document.getElementById('m'),f=document.getElementById('f'),pw=document.getElementById('pw');let k=location.hash.slice(1);try{if(k){localStorage.setItem('wim-key',k);history.replaceState(null,'',location.pathname)}else k=localStorage.getItem('wim-key')||''}catch{}
 if(!k){m.textContent='This city is locked. Open it with your private link.';return}
 const q=Uint8Array.from(atob(k.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)),H='5946fd478332d10fb9ef86b879e2b1dc0f6c6ac4621722e575df75c85ce404e1';
-const check=async p=>{const b=await crypto.subtle.importKey('raw',new TextEncoder().encode(p),'PBKDF2',false,['deriveBits']);const d=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:q,iterations:200000},b,256));return[...d].map(x=>x.toString(16).padStart(2,'0')).join('')==H};
-let ok=false;try{ok=sessionStorage.getItem('wim-ok')==H}catch{}
-if(!ok){m.textContent='Enter the passcode.';f.hidden=false;pw.focus();await new Promise(res=>f.onsubmit=async e=>{e.preventDefault();m.textContent='Checking...';if(await check(pw.value)){try{sessionStorage.setItem('wim-ok',H)}catch{}f.hidden=true;res()}else{m.textContent='Wrong passcode. Try again.';pw.value='';pw.focus()}});m.textContent='Opening...'}
-try{const r=await fetch('city.bin',{cache:'no-cache'});if(!r.ok)throw 0;const b=new Uint8Array(await r.arrayBuffer()),key=await crypto.subtle.importKey('raw',q,'AES-GCM',false,['decrypt']);
+const VH={};const FI=[...new Uint8Array(await crypto.subtle.digest('SHA-256',q))].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,16),HH=VH[FI]||H,FILE=VH[FI]?'v/'+FI+'.bin':'city.bin';
+const check=async p=>{const b=await crypto.subtle.importKey('raw',new TextEncoder().encode(p),'PBKDF2',false,['deriveBits']);const d=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:q,iterations:200000},b,256));return[...d].map(x=>x.toString(16).padStart(2,'0')).join('')==HH};
+let ok=false;try{ok=sessionStorage.getItem('wim-ok')==HH}catch{}
+if(!ok){m.textContent='Enter the passcode.';f.hidden=false;pw.focus();await new Promise(res=>f.onsubmit=async e=>{e.preventDefault();m.textContent='Checking...';if(await check(pw.value)){try{sessionStorage.setItem('wim-ok',HH)}catch{}f.hidden=true;res()}else{m.textContent='Wrong passcode. Try again.';pw.value='';pw.focus()}});m.textContent='Opening...'}
+try{const r=await fetch(FILE,{cache:'no-cache'});if(!r.ok)throw 0;const b=new Uint8Array(await r.arrayBuffer()),key=await crypto.subtle.importKey('raw',q,'AES-GCM',false,['decrypt']);
 let h;try{h=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},key,b.slice(12)))}catch{m.textContent='That link does not work. Ask for a new one.';return}
 document.open();document.write(h);document.close()}catch(e){m.textContent='No connection. Close the app and try again.'}})()</script></body></html>
