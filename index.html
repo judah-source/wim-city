@@ -1,0 +1,10 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>WIM City</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="WIM City"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<style>html,body{height:100%;margin:0;background:#000;color:#f4f4f5;font:17px/1.45 -apple-system,sans-serif}body{display:grid;place-content:center;justify-items:center;gap:22px;text-align:center;padding:0 24px}svg{width:min(56vw,240px)}p{max-width:30ch;margin:0}</style></head><body><svg class="lg" viewBox="80 97 1016 836" role="img" aria-label="WIM"><path fill="none" stroke="currentColor" stroke-width="14" d="M88 105h1000v820H88z"/><path fill="currentColor" d="M117 132h53l5 508 110-503h53l109 503 5-508h53v771h-55L310 275 172 903h-55zM560 132h52v771h-52zM670 132h55l140 628 138-628h55v771h-53V395L890 897h-53L722 395v508h-52z"/></svg><p id="m"></p>
+<script>(async()=>{const m=document.getElementById('m');let k=location.hash.slice(1);try{if(k)localStorage.setItem('wim-key',k);else k=localStorage.getItem('wim-key')||''}catch{}
+if(!k){m.textContent='This city is locked. Open it with your private link.';return}
+try{const r=await fetch('city.bin',{cache:'no-cache'});if(!r.ok)throw 0;const b=new Uint8Array(await r.arrayBuffer()),q=Uint8Array.from(atob(k.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)),key=await crypto.subtle.importKey('raw',q,'AES-GCM',false,['decrypt']);
+let h;try{h=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},key,b.slice(12)))}catch{m.textContent='That link does not work. Ask for a new one.';return}
+document.open();document.write(h);document.close()}catch(e){m.textContent='No connection. Close the app and try again.'}})()</script></body></html>
